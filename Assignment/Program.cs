@@ -1,8 +1,20 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics.Metrics;
 using System.Linq;
+using System.Numerics;
+using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.ConstrainedExecution;
+using System.Runtime.Intrinsics.X86;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+using static System.Formats.Asn1.AsnWriter;
+using static System.Reflection.Metadata.BlobBuilder;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CSharpAssignment
 {
@@ -191,6 +203,21 @@ namespace CSharpAssignment
             //    errors. Provide an example of each.
             //
             // ══════════════════════════════════════════════════════════════════════
+            /*
+             * 1. Syntax Errors
+                  It happens when you make a mistake in coding (syntax) like you miss a semicolon, forget to close a bracket, or misspell a keyword
+                    the compiler or interpreter simply won't understand your instructions.
+                # Missing a closing parenthesis print("Hello, World!"
+
+            *Runtime
+                These occur when your syntax is perfectly fine, but the computer encounters a situation it cannot handle while it's following your instructions
+
+            *logical
+               These are the most "dangerous" and hardest to find because the computer doesn't give you any error message. The code is technically perfect, but your logic is flawed.
+
+
+
+             */
 
             #endregion
 
@@ -204,6 +231,18 @@ namespace CSharpAssignment
             //
             // ══════════════════════════════════════════════════════════════════════
 
+            //Exception handling is absolutely crucial in C# because it allows your application to anticipate, manage, and recover from unexpected errors rather than simply crashing.
+
+            /*
+                User Experience: Instead of a sudden crash, you can display a polite message (e.g., "File not found, please try again") and let the user continue using the app.
+
+                Resource Cleanup: You can ensure that files are closed, network connections are severed, and memory is freed up, even if an error occurs.
+
+                Security: Unhandled exceptions can expose sensitive internal details (stack traces, file paths, database structure) to users, which malicious actors can exploit.
+
+                Graceful Degradation: The application can switch to a backup plan if a primary function fails, rather than shutting down completely. 
+             
+            */
 
             #endregion
 
@@ -217,6 +256,20 @@ namespace CSharpAssignment
             //
             // ══════════════════════════════════════════════════════════════════════
 
+            try
+            {
+                int result = 10 / 0;
+            }
+            catch (DivideByZeroException)
+            {
+                Console.WriteLine("Error: You cannot divide by zero!");
+            }
+            finally
+            {
+                Console.WriteLine("Cleaning up resources...");
+            }
+            Console.WriteLine("Program finished successfully.");
+
             #endregion
 
             #region Question 14: Common Built-in Exceptions
@@ -228,6 +281,20 @@ namespace CSharpAssignment
             //    scenarios when each would occur.
             //
             // ══════════════════════════════════════════════════════════════════════
+            /*
+             *NullReferenceException: Occurs when you try to access a member (property or method) on a variable that is currently null
+             
+             *IndexOutOfRangeException: Occurs when you attempt to access an index of an array or collection that is outside its valid range
+             
+             *FileNotFoundException: Occurs when an attempt to access a file on disk fails because the file does not exist at the specified path.
+             
+             *DivideByZeroException: Occurs when you attempt to divide an integer value by zero. Note: In floating-point math (double/float), this does not throw an exception; it results in infinity.
+             
+             *FormatException: Occurs when you try to convert a string into a specific data type (like an integer or date), but the string is not in the correct format.
+             
+             */
+
+
             #endregion
 
             #region Question 15: Multiple catch Blocks
@@ -239,6 +306,9 @@ namespace CSharpAssignment
             //    exceptions? Write code showing correct ordering.
             //
             // ══════════════════════════════════════════════════════════════════════
+            //The order of catch blocks is crucial because C# executes only the first catch block that matches the thrown exception.
+
+            //If you put a general exception handler(catch (Exception)) before a specific one(catch (FileNotFoundException)), the general handler will catch the specific error first, and the specific handler will never run.
 
             #endregion
 
@@ -251,6 +321,12 @@ namespace CSharpAssignment
             //    re-throwing an exception? Which one preserves the stack trace?
             //
             // ══════════════════════════════════════════════════════════════════════
+            //1. throw; (Preserves Stack Trace)
+            //When you use throw; inside a catch block, you are telling the runtime to take the current exception object and continue passing it up the call stack. The original location of the error is maintained.
+
+            //2. throw ex; (Resets Stack Trace)
+            //When you use throw ex;, you are treating the exception(ex) as a brand - new error occurring right at that line of code.The original stack trace is discarded and replaced with a new one starting from the throw ex line.
+
             #endregion
 
             #region Question 17: Stack and Heap Memory
@@ -262,7 +338,10 @@ namespace CSharpAssignment
             //    What types of data are stored in each?
             //
             // ══════════════════════════════════════════════════════════════════════
-
+            //1.The Stack
+            //The stack is a small, fast memory area used for static memory allocation. It works like a stack of plates—you add to the top, and you take from the top.
+            //2.The Heap
+            //The heap is a large memory area used for dynamic memory allocation.It is unorganized, meaning the CLR must find a free spot to store the data and keep track of where it is.
 
             #endregion
 
@@ -275,7 +354,9 @@ namespace CSharpAssignment
             //    behave differently when assigned to another variable.
             //
             // ══════════════════════════════════════════════════════════════════════
+            //Reference Types(Class): Assignment copies the pointer to the data on the heap. Both variables reference the same memory location.
 
+            //Value Types(Struct): Assignment copies the actual data to a new location on the stack.The variables are independent.
             #endregion
 
             #region Question 19: Object in C#
@@ -287,6 +368,12 @@ namespace CSharpAssignment
             //    What methods does every type inherit from System.Object?
             //
             // ══════════════════════════════════════════════════════════════════════
+
+            //Unified Type System: C# has a unified type system, meaning both reference types (like classes) and value types (like int, struct, bool) must share a common functional foundation.
+
+            //Universal Storage: It allows you to store any type of data in a variable of type object, which is useful for creating generic containers or handling data of unknown types.
+
+            //Inheritance Hierarchy: Every class in C# automatically inherits from System.Object if it does not explicitly inherit from another class. For value types, they are boxed into an object on the heap when treated as an object.
 
             #endregion
 
